@@ -5,7 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NERVZwei-AsukaGoo</title>
 <link rel="icon" href="assets/nerv-logo.png">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Anton&family=Unbounded:wght@300;400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Serif+SC:wght@300;400;600;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<!-- 首屏优化：字体 CSS 非阻塞加载（媒体查询 trick），无 JS 时由 noscript 回退 -->
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Anton&family=Unbounded:wght@300;400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Serif+SC:wght@300;400;600;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Anton&family=Unbounded:wght@300;400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Bodoni+Moda:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Serif+SC:wght@300;400;600;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap"></noscript>
+<link rel="preload" as="image" href="assets/sky-hero.webp" type="image/webp" fetchpriority="high">
+<script>
+/* 终端 → 个人档案：在首次绘制前识别 from=terminal，跳过开场视频，直接显示首页（无过场动画） */
+(function(){
+  try {
+    if (/(?:[?&])from=terminal(?:&|$)/.test(location.search || '')) {
+      var root = document.documentElement;
+      root.classList.add('from-terminal');
+      try { sessionStorage.setItem('ho-intro', '1'); } catch (e) {}
+    }
+  } catch (e) {}
+})();
+</script>
 <style>
 :root{
   --f-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
@@ -54,14 +70,17 @@ img{display:block;max-width:100%}
 .nav-links a i{font-style:normal;font-size:9px;opacity:.7}
 .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
 .nav-links a[aria-current="page"]::after,.nav-links a:hover::after{transform:scaleX(1)}
-.nav-meta{display:flex;align-items:center;gap:10px;font-size:10px;opacity:.75}
+.nav-meta{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.12em;opacity:.9}
 .nav-meta .sep{width:16px;height:1px;background:currentColor;display:block}
 @media (max-width:720px){
   .nav{height:64px;margin-bottom:-64px}
-  .nav-links{gap:14px;font-size:10px;letter-spacing:.06em}
+  .nav-links{gap:10px;font-size:10.5px;letter-spacing:.05em}
+  .nav-links a{padding:12px 5px;min-height:44px;align-items:center}
   .nav-links a i{display:none}
+  .brand{padding:7px 0}
   .brand-text{display:none}
   .nav-meta{display:none}
+  .nav-arc.term{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:10px;letter-spacing:.1em}
 }
 
 /* ===== 自定义光标 ===== */
@@ -313,6 +332,9 @@ html.is-wiping{overflow:hidden}
 .hm-sub{position:relative;z-index:1;margin:clamp(4px,1.2vh,12px) 0 0;font-family:var(--f-uni);font-weight:600;
   font-size:clamp(.6rem,1.24vw,.9rem);letter-spacing:.66em;text-indent:.66em;color:#fff8e9;text-transform:uppercase;
   text-shadow:0 1px 0 #7e8b91,0 2px 0 #66757c,0 5px 12px rgba(6,12,16,.62),0 10px 26px rgba(6,12,16,.5)}
+.hm-lede{position:relative;z-index:1;margin:clamp(8px,1.5vh,15px) 0 0;font-family:var(--f-sans);font-weight:500;
+  font-size:clamp(.74rem,1.05vw,.92rem);line-height:1.6;letter-spacing:.16em;text-indent:.16em;
+  color:rgba(255,248,233,.94);text-shadow:0 1px 2px rgba(6,12,16,.72),0 4px 16px rgba(6,12,16,.6)}
 .ho-title .hm-cn{display:none}
 
 .ho-chips{position:absolute;z-index:3;inset:0;min-height:0;margin:0}
@@ -351,143 +373,34 @@ html.is-wiping{overflow:hidden}
 .hm-coord{display:none}
 
 
-/* 开场：过场帧 → 曝光升起 → 上摇 → 白晕 → 玻璃径环＋飘带扩张成孔径 → 揭示 UI */
-.ho-cover{position:fixed;inset:0;z-index:130;pointer-events:none;background:#05080a;overflow:hidden}
-.ho-cover-img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 56%;filter:contrast(1.12) saturate(.96) brightness(.8)}
-.ho-cover-veil{position:absolute;inset:0;background:#05080a;opacity:1}
-.ho-bar{position:absolute;left:0;right:0;height:0;background:#05080a;z-index:6}
-.ho-bar-top{top:0}
-.ho-bar-bottom{bottom:0}
+/* 开场：直接播放 assets/opening-film.mp4 —— 录屏《12月18日 (1).mp4》裁去浏览器边框后的完整前段（约 11.17s）：
+   终端文件选择段（SELECTING FILES… → FILE NUMBER: X-001 → NOTE: PERSONAL PORTFOLIO）→ 胶片老片头“Roll the tape…” → 彩色圆环展开 → 白闪峰值处截断
+   影片播完由脚本给 body 加 .ho-reveal：白闪淡出 → 首页背景落定 → 标题 / 四卡 / 导航 / 页脚依次入场（接替白闪后的首页） */
+.ho-cover{position:fixed;inset:0;z-index:130;pointer-events:none;background:#05080a;overflow:hidden;opacity:1}
+.ho-cover-img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center 50%}
+body.ho-reveal .ho-cover{animation:coverOut .36s cubic-bezier(.4,.08,.3,1) both}
+@keyframes coverOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.045)}}
 
-.ho-grade{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;
-  background:linear-gradient(168deg,rgba(14,60,66,.40) 0%,rgba(18,56,58,.32) 46%,rgba(104,84,56,.26) 100%)}
-.ho-vig{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse 78% 76% at 50% 46%,rgba(0,0,0,0) 44%,rgba(4,15,17,.46) 100%)}
-.ho-haze{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;
-  background:radial-gradient(118% 86% at 50% 40%, rgba(201,238,242,.82) 0%, rgba(196,232,238,.46) 44%, rgba(252,247,233,.16) 76%, rgba(255,255,255,0) 100%)}
-body.ho-intro .ho-haze{animation:hazeIn 1.15s cubic-bezier(.3,.1,.4,1) 1.18s both}
-@keyframes hazeIn{0%{opacity:0}26%{opacity:.52}54%{opacity:.42}100%{opacity:.18}}
-.ho-bloom{position:absolute;inset:0;z-index:4;opacity:0;transform:scale(.55);
-  background:radial-gradient(circle at 52% 46%,rgba(255,253,244,.95) 0%,rgba(255,250,236,.58) 28%,rgba(255,247,230,.16) 48%,rgba(255,246,228,0) 64%)}
+.ho-flash{position:fixed;inset:0;z-index:132;background:#fffdf4;opacity:0;pointer-events:none}
+body.ho-reveal .ho-flash{animation:hoFlash .66s cubic-bezier(.3,.1,.4,1) both}
+@keyframes hoFlash{0%{opacity:0}16%{opacity:.9}42%{opacity:.56}100%{opacity:0}}
 
-.ho-rings{position:absolute;left:50%;top:50%;width:0;height:0;z-index:4;opacity:0;transform-origin:50% 50%}
-.ho-rings span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;border-style:solid}
-.ho-rings .r1{width:52vmax;height:52vmax;border-width:22px;border-color:rgba(206,236,234,.26);
-  box-shadow:0 0 5vmax rgba(216,242,240,.26) inset,0 0 3vmax rgba(216,242,240,.16)}
-.ho-rings .r2{width:34vmax;height:34vmax;border-width:11px;border-color:rgba(232,244,240,.22)}
-.ho-rings .r3{width:20vmax;height:20vmax;border-width:3px;border-color:rgba(246,250,246,.5)}
-.ho-rings .r4{width:52vmax;height:52vmax;border-width:9px;border-color:transparent transparent rgba(223,180,84,.55) rgba(223,180,84,.55)}
-
-.ho-sweep{position:absolute;left:50%;top:50%;width:190vmax;height:30vh;z-index:3;opacity:0;transform-origin:50% 50%;mix-blend-mode:screen;
-  background:linear-gradient(90deg,rgba(214,168,66,0) 0%,rgba(214,168,66,.26) 26%,rgba(240,200,108,.46) 50%,rgba(214,168,66,.24) 74%,rgba(214,168,66,0) 100%);
-  -webkit-mask-image:radial-gradient(60% 42% at 50% 50%,#000 0%,rgba(0,0,0,.55) 46%,transparent 78%);
-  mask-image:radial-gradient(60% 42% at 50% 50%,#000 0%,rgba(0,0,0,.55) 46%,transparent 78%)}
-
-.ho-line{position:absolute;left:0;right:0;top:19.5%;z-index:5;margin:0;text-align:center;opacity:0;
-  font-family:var(--f-corm);font-style:italic;font-weight:600;font-size:clamp(26px,4.5vw,58px);letter-spacing:.01em;
-  color:#e4b84f;text-shadow:0 3px 20px rgba(24,18,10,.4),0 0 2px rgba(255,246,220,.45);transform:rotate(-2.4deg)}
-.ho-line b{font-style:normal;letter-spacing:.14em;opacity:.9}
-
-.ho-stamp{position:absolute;left:0;right:0;bottom:calc(12vh + 24px);z-index:5;display:flex;justify-content:center;align-items:center;gap:13px;opacity:0;
-  font-family:var(--f-mono);font-size:8.5px;letter-spacing:.36em;text-transform:uppercase;color:rgba(242,235,219,.64)}
-.ho-stamp i{width:22px;height:1px;background:rgba(242,235,219,.4)}
-
-@property --ir{syntax:'<length>';inherits:false;initial-value:0vmax}
-body.ho-intro .ho-cover{
-  -webkit-mask-image:radial-gradient(circle at 50% 52%, transparent 0 var(--ir), #000 calc(var(--ir) + 3px));
-  mask-image:radial-gradient(circle at 50% 52%, transparent 0 var(--ir), #000 calc(var(--ir) + 3px));
-  animation:coverIris .6s cubic-bezier(.34,.02,.2,1) 2.72s forwards;
+body.ho-reveal .ho-plate{animation:plateSettle 1.9s cubic-bezier(.22,.12,.2,1) -.04s both}
+@keyframes plateSettle{
+  0%{transform:translateY(1.8%) scale(1.1);filter:brightness(.84) saturate(.9)}
+  42%{filter:brightness(1.05) saturate(1.02)}
+  100%{transform:translateY(0) scale(1);filter:brightness(1) saturate(1)}
 }
-@keyframes coverIris{
-  0%{--ir:0vmax;opacity:1}
-  62%{opacity:1}
-  100%{--ir:70vmax;opacity:0}
-}
-.ho-tint{position:fixed;inset:0;z-index:129;pointer-events:none;opacity:1;mix-blend-mode:multiply;
-  background:linear-gradient(168deg,rgba(13,58,63,.36) 0%,rgba(19,57,59,.28) 52%,rgba(108,88,58,.22) 100%)}
-.ho-iris{position:absolute;left:50%;top:52%;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;border:3px solid rgba(255,250,238,.8);opacity:0;pointer-events:none;z-index:5;
-  box-shadow:0 0 3vmax rgba(244,226,178,.35) inset}
-body.ho-intro .ho-iris{animation:irisRing .68s cubic-bezier(.34,.02,.2,1) 2.70s forwards}
-@keyframes irisRing{
-  0%{width:0;height:0;opacity:.85;border-width:5px}
-  50%{opacity:.6}
-  100%{width:74vmax;height:74vmax;opacity:0;border-width:1.5px}
-}
-
-body.ho-intro .ho-cover-veil{animation:coverVeil .54s cubic-bezier(.32,.02,.24,1) .34s both}
-@keyframes coverVeil{from{opacity:1}to{opacity:0}}
-/* 开场背景为静音视频（home-intro.mp4），画面运动由视频自身提供，不再叠加图片上下 Ken Burns 运镜 */
-body.ho-intro .ho-bar-top,body.ho-intro .ho-bar-bottom{animation:barsRun 3.5s cubic-bezier(.24,.02,.2,1) .50s both}
-@keyframes barsRun{
-  0%{height:0}
-  3%{height:1.4vh}
-  16%{height:7.4vh}
-  30%{height:11.4vh}
-  80%{height:11.4vh}
-  100%{height:0}
-}
-
-body.ho-intro .ho-bloom{animation:bloomPop .86s cubic-bezier(.22,.6,.3,1) 1.60s both}
-@keyframes bloomPop{
-  0%{opacity:0;transform:scale(.62)}
-  30%{opacity:.5;transform:scale(1.05)}
-  64%{opacity:.22;transform:scale(1.46)}
-  100%{opacity:0;transform:scale(1.9)}
-}
-body.ho-intro .ho-rings{animation:ringsUp 1.85s cubic-bezier(.3,.02,.2,1) 1.80s both}
-body.ho-intro .ho-tint{animation:tintLift 1.05s cubic-bezier(.36,.05,.26,1) 2.94s both}
-@keyframes tintLift{from{opacity:1}to{opacity:0}}
-@keyframes ringsUp{
-  0%{opacity:0;transform:scale(.46) rotate(8deg)}
-  14%{opacity:.9}
-  66%{opacity:.66;transform:scale(1.16) rotate(-8deg)}
-  100%{opacity:0;transform:scale(2.05) rotate(-19deg)}
-}
-body.ho-intro .ho-sweep{animation:sweepGo 1.15s cubic-bezier(.44,.05,.2,1) 1.94s both}
-@keyframes sweepGo{
-  0%{opacity:0;transform:rotate(-14deg) translateX(-56%)}
-  22%{opacity:.8}
-  100%{opacity:0;transform:rotate(-14deg) translateX(56%)}
-}
-body.ho-intro .ho-line{animation:lineWrite .92s cubic-bezier(.32,.02,.2,1) 1.97s both}
-@keyframes lineWrite{
-  0%{opacity:0;clip-path:inset(0 100% 0 0);transform:rotate(-2.4deg) translateY(9px)}
-  12%{opacity:1}
-  76%{clip-path:inset(0 -3% 0 0)}
-  100%{opacity:1;clip-path:inset(0 -3% 0 0);transform:rotate(-2.4deg) translateY(0)}
-}
-body.ho-intro .ho-stamp{animation:stampIn 1.1s var(--ease) 2.06s both}
-@keyframes stampIn{
-  0%{opacity:0;letter-spacing:.52em}
-  26%{opacity:.72}
-  100%{opacity:.6;letter-spacing:.36em}
-}
-
-
-/* 开场：黑场 → 曝光阶跃 → 上摇 → 白闪 */
-.ho-boot{position:fixed;inset:0;z-index:131;background:#05080a;pointer-events:none}
-.ho-flash{position:fixed;inset:0;z-index:132;background:#fff;opacity:0;pointer-events:none}
-body.ho-intro .ho-boot{animation:bootLift .64s cubic-bezier(.4,0,.5,1) both}
-@keyframes bootLift{0%{opacity:1}56%{opacity:1}100%{opacity:0}}
-body.ho-intro .ho-flash{animation:hoFlash .34s cubic-bezier(.3,.1,.4,1) 3.00s both}
-@keyframes hoFlash{0%{opacity:0}16%{opacity:.3}100%{opacity:0}}
-body.ho-intro .ho-plate{animation:craneUp 3.95s cubic-bezier(.3,.12,.24,1) .48s both}
-@keyframes craneUp{
-  0%{transform:translateY(-9%) scale(1.12);filter:brightness(.24) saturate(.62)}
-  34%{filter:brightness(.96) saturate(.96)}
-  62%{transform:translateY(-2.4%) scale(1.06);filter:brightness(1.02) saturate(1)}
-  100%{transform:translateY(0) scale(1.005);filter:brightness(1) saturate(.99)}
-}
-body.ho-intro .ho-head{animation:uiRise .95s cubic-bezier(.2,.7,.24,1) 3.36s both}
-body.ho-intro .nav{animation:uiDrop .8s cubic-bezier(.2,.7,.24,1) 3.24s both}
-body.ho-intro .hm-top,body.ho-intro .hm-frame,body.ho-intro .hm-ticks{animation:hudIn .8s ease-out 3.24s both}
-body.ho-intro .hm-plaque{animation:plaqueIn .85s cubic-bezier(.2,.7,.24,1) 3.70s both}
-body.ho-intro .hm-foot{animation:uiRise .85s cubic-bezier(.2,.7,.24,1) 3.56s both}
+body.ho-reveal .ho-head{animation:uiRise .95s cubic-bezier(.2,.7,.24,1) .16s both}
+body.ho-reveal .nav{animation:uiDrop .8s cubic-bezier(.2,.7,.24,1) .12s both}
+body.ho-reveal .hm-top,body.ho-reveal .hm-frame,body.ho-reveal .hm-ticks{animation:hudIn .8s ease-out .12s both}
+body.ho-reveal .hm-plaque{animation:plaqueIn .85s cubic-bezier(.2,.7,.24,1) .62s both}
+body.ho-reveal .hm-foot{animation:uiRise .85s cubic-bezier(.2,.7,.24,1) .50s both}
+body.ho-reveal .ho-chip{animation:chipIn .82s cubic-bezier(.18,.72,.22,1) both;animation-delay:calc(.24s + var(--i,0) * .07s)}
 @keyframes uiRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes uiDrop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes hudIn{from{opacity:0}to{opacity:1}}
 @keyframes plaqueIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%)}}
-body.ho-intro .ho-chip{animation:chipIn .82s cubic-bezier(.18,.72,.22,1) both;animation-delay:calc(3.30s + var(--i,0) * .062s)}
 @keyframes chipIn{from{opacity:0;transform:rotate(var(--rot,0deg)) translateY(28px) scale(.95)}to{opacity:1;transform:rotate(var(--rot,0deg)) translateY(0) scale(1)}}
 
 @media (max-width:900px){
@@ -507,10 +420,13 @@ body.ho-intro .ho-chip{animation:chipIn .82s cubic-bezier(.18,.72,.22,1) both;an
   .ho-chips{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
-  .ho-plate,.ho-chip,.chip-img{animation:none !important}
+  .ho-plate,.ho-chip,.chip-img,body.ho-reveal .ho-cover,body.ho-reveal .ho-flash{animation:none !important}
   .pulse::after{animation:none}
   *{scroll-behavior:auto !important}
 }
+
+/* ===== 终端 → 个人档案（from=terminal）：跳过开场，直接显示首页，无过场动画 ===== */
+html.from-terminal .ho-flash,html.from-terminal .ho-cover{display:none !important}
 
 /* ============================================================
    五内页：2.0「索引与展陈」版式
@@ -1023,7 +939,7 @@ body[data-view="art"] .ch-nav-tag{background:rgba(11,6,32,.9);border:1px solid r
 }
 
 a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
-.nav-arc.term{opacity:.45}
+.nav-arc.term{font-size:11px;letter-spacing:.18em;opacity:.82;padding:8px 2px;white-space:nowrap}
 .nav-arc.term:hover{opacity:1}
 </style>
 </head>
@@ -1052,7 +968,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
     <a href="#/contact" data-nav="contact">联系</a>
   </nav>
   <div class="nav-meta" id="nav-meta"><span>CN / REMOTE</span><span class="sep"></span><span>EST. 2024</span></div>
-  <a class="nav-arc term" id="nav-terminal" href="../" title="返回终端">终端 ↗</a>
+  <a class="nav-arc term" id="nav-terminal" href="../?os=1" title="返回终端">终端 ↗</a>
 </header>
 
 <!-- ===== 站点数据（由「开发者后台.html」维护；改这里等于改全站内容） ===== -->
@@ -1175,7 +1091,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
         "guten Tag,",
         "guten Abend"
       ],
-      "slotIdle": "Platzhaltertext"
+      "slotIdle": "下一格空着 —— 等下一个技术实验做完再放进来。"
     },
     "about": {
       "note": "Dies ist der Header, der ganz oben auf der Website erscheint",
@@ -1356,6 +1272,39 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
             ]
           },
           "tags": []
+        },
+        {
+          "id": "datanews",
+          "kind": "tech",
+          "year": "2026",
+          "title": "黄仁勋事件始末 <em>Data News</em><br>数据新闻 × 互动游戏",
+          "type": "数据新闻",
+          "label": "Works — 能读的那一件",
+          "summary": "从十一月底一封道歉信到国会山证词，用时间线、股价曲线与人物关系网，把这场十一天、两万八千亿市值的风波讲清楚。数据、图表与叙述都在一个 HTML 文件里，另附可直接进入的互动游戏「局中人」。",
+          "hint": "下面这一版是<b>能直接读、也能点进去玩的原物</b>，不是截图。时间线、图表与游戏都可以直接操作。",
+          "meta": "单文件 HTML · 可直接操作 · 2026",
+          "image": "",
+          "href": "assets/datanews.html",
+          "live": {
+            "src": "assets/datanews.html?embed=1",
+            "bar": "datanews / data-journalism × rpg / html + js",
+            "openLabel": "全屏打开 ↗",
+            "rows": [
+              [
+                "年份",
+                "2026"
+              ],
+              [
+                "状态",
+                "已上线"
+              ],
+              [
+                "内含",
+                "数据新闻 + 互动游戏"
+              ]
+            ]
+          },
+          "tags": []
         }
       ]
     }
@@ -1366,7 +1315,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
 <main>
 <section class="view view-home is-active" id="view-home">
   <div class="hm-bg" aria-hidden="true">
-    <div class="ho-plate"><div class="plate-tilt"><img class="ho-poster" src="assets/sky-hero.webp" alt="">
+    <div class="ho-plate"><div class="plate-tilt"><img class="ho-poster" src="assets/sky-hero.webp" alt="" fetchpriority="high" decoding="async">
       <div class="sky-stack" id="sky-stack">
         <div class="plate-vig"></div>
       </div>
@@ -1383,6 +1332,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
       <p class="hm-eyebrow" id="hm-eyebrow"><span class="hm-dot"></span>Portfolio / 2026 — Personal site</p>
       <h1 class="ho-title"><span class="hm-name" id="hm-name">ASUKAGOO</span></h1>
       <p class="hm-sub">Portfolio</p>
+      <p class="hm-lede">网络与新媒体 · 前端 / 数据 / 产品方向</p>
     </div>
 
     <div class="hm-plaque" aria-hidden="true">
@@ -1415,29 +1365,16 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
     </div>
   </div>
 </section>
-<div class="ho-boot" id="ho-boot" aria-hidden="true"></div>
 <div class="ho-flash" id="ho-flash" aria-hidden="true"></div>
-<div class="ho-tint" id="ho-tint" aria-hidden="true"></div>
 <div class="ho-cover" id="ho-cover" aria-hidden="true">
-  <video class="ho-cover-img" src="assets/home-intro.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
-  <div class="ho-grade"></div>
-  <div class="ho-vig"></div>
-  <div class="ho-haze"></div>
-  <div class="ho-cover-veil"></div>
-  <div class="ho-bloom"></div>
-  <div class="ho-sweep"></div>
-  <div class="ho-rings"><span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span></div>
-  <h2 class="ho-line">Open the archive<b>…</b></h2>
-  <div class="ho-stamp"><i></i><span>And then, inward</span><i></i></div>
-  <div class="ho-iris"></div>
-  <div class="ho-bar ho-bar-top"></div>
-  <div class="ho-bar ho-bar-bottom"></div>
+  <!-- 首屏优化：默认不请求 opening-film.mp4，仅完整开场分支由脚本按需设置 src；?from=terminal 分支永不加载 -->
+  <video class="ho-cover-img" muted playsinline preload="none" aria-hidden="true"></video>
 </div>
 
 <!-- ===== 视图：作品集（构成主义） ===== -->
 <section class="view view-portfolio con" id="view-portfolio">
   <div class="con-decor" aria-hidden="true">
-    <video class="con-bg" src="assets/portfolio-bg.mp4" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+    <video class="con-bg" src="assets/portfolio-bg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
     <div class="con-bg-veil"></div>
     <div class="con-block"></div>
   </div>
@@ -1492,7 +1429,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
 <!-- ===== 视图：著作（新艺术运动） ===== -->
 <section class="view view-writings" id="view-writings">
   <div class="nv">
-    <video class="nv-bg" src="assets/writings-bg.mp4" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+    <video class="nv-bg" src="assets/writings-bg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
     <div class="nv-bg-veil"></div>
     <div class="nv-head">
       <div>
@@ -1550,7 +1487,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
 <section class="view view-art" id="view-art">
   <div class="ar">
     <div class="ar-hero">
-      <video class="ar-hero-img" src="assets/art-bg.mp4" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+      <video class="ar-hero-img" src="assets/art-bg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
       <div class="ar-hero-tint"></div>
       <div class="ar-top"><span>ArTech — 艺术 × 技术</span><span>Vaporwave — 蒸汽波</span></div>
       <div class="ar-hero-type">
@@ -1595,7 +1532,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
           </div>
         </div>
         <div class="ar-slot-empty">
-          <span>02</span>
+          <span>04</span>
           <p>下一格空着 —— 等下一个技术实验做完再放进来。</p>
         </div>
         <div class="ar-marquee" aria-hidden="true">
@@ -1612,7 +1549,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
 <!-- ===== 视图：关于（拼贴主义） ===== -->
 <section class="view view-about" id="view-about">
   <div class="ab">
-    <video class="ab-bg" src="assets/about-bg.mp4" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+    <video class="ab-bg" src="assets/about-bg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
     <div class="ab-bg-veil"></div>
     <div class="ab-inner">
       <div class="ab-head">
@@ -1625,7 +1562,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
       <p class="ab-note" id="ab-note">以下都是示例内容，只用来演示版式。<br>一张照片、几句自述、几张贴纸，和三条时间线——拼起来是一个虚构的人。</p>
       <div class="ab-board">
         <figure class="ab-photo">
-          <video class="ab-photo-img" src="assets/about-portrait.mp4" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+          <video class="ab-photo-img" src="assets/about-portrait.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
           <p class="ab-caption">Portrait — Example City, 2026</p>
         </figure>
         <div class="ab-side">
@@ -1676,7 +1613,7 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
 <!-- ===== 视图：联系（巴洛克） ===== -->
 <section class="view view-contact" id="view-contact">
   <div class="ct">
-    <video class="ct-bg" src="assets/contact-bg.mp4" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+    <video class="ct-bg" src="assets/contact-bg.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
     <div class="ct-bg-veil"></div>
     <div class="ct-frame" aria-hidden="true"></div>
     <div class="ct-inner">
@@ -1800,9 +1737,16 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
       else links[j].removeAttribute('aria-current');
     }
     var activeView = document.getElementById('view-' + id);
-    if (activeView) {
-      var bgVideos = activeView.querySelectorAll('video.con-bg,video.ct-bg,video.ar-hero-img,video.nv-bg,video.ab-bg,video.ab-photo-img');
-      for (var k = 0; k < bgVideos.length; k++) { var pr = bgVideos[k].play(); if (pr && pr.catch) pr.catch(function(){}); }
+    // 首屏优化：内页背景视频 preload=none，仅在对应视图激活时按需加载/播放；离开视图暂停，回来续播
+    var allVideos = document.querySelectorAll('video.con-bg,video.ct-bg,video.ar-hero-img,video.nv-bg,video.ab-bg,video.ab-photo-img');
+    for (var k = 0; k < allVideos.length; k++) {
+      var vid = allVideos[k];
+      var inActive = activeView && activeView.contains(vid);
+      if (inActive) {
+        var pr = vid.play(); if (pr && pr.catch) pr.catch(function(){});
+      } else if (!vid.paused) {
+        try { vid.pause(); } catch (e) {}
+      }
     }
   }
 
@@ -2214,6 +2158,20 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
     } catch (e) { /* 静默失败 */ }
   }
 
+  // 返回终端：从终端跳来（URL 带 from=terminal 或同会话有 handoff-click-ts）时优先 history.back()，避免重新加载三维终端
+  var navTerm = document.getElementById('nav-terminal');
+  if (navTerm) {
+    navTerm.addEventListener('click', function(e){
+      var came = false;
+      try { came = /(?:[?&])from=terminal(?:&|$)/.test(location.search || '') || !!sessionStorage.getItem('handoff-click-ts'); } catch (err) {}
+      if (!came) return;
+      if (window.history && history.length > 1) {
+        e.preventDefault();
+        history.back();
+      }
+    });
+  }
+
   // 初始化
   var initial = routeFromHash();
   render(initial);
@@ -2500,38 +2458,87 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
 <script src="./site-sound.js"></script>
 <script type="module" src="./home-depth.js"></script>
 <script>
-/* 首页开场：黑场 → 过场帧 → 曝光升起 → 上摇 → 白晕＋径环 → 揭示 UI（仅首次进站播放一次） */
+/* 首页开场：直接播放 assets/opening-film.mp4（录屏裁掉浏览器边框后的完整前段：终端文件选择 → 胶片开场 → 圆环展开 → 白闪峰值）
+   视频播完（停在白闪最亮的帧）→ .ho-reveal：白闪淡出 → 首页背景落定 → 标题 / 四卡 / 导航 / 页脚依次入场
+   仅首次进站或 ?intro=1 时播放；终端 → 个人档案（?from=terminal）跳过开场，直接显示首页 */
 (function(){
-  var boot = document.getElementById('ho-boot');
+  var html = document.documentElement;
+  var fromTerminal = html.classList.contains('from-terminal');
   var flash = document.getElementById('ho-flash');
   var cover = document.getElementById('ho-cover');
   var coverVideo = cover ? cover.querySelector('video.ho-cover-img') : null;
-  var tint = document.getElementById('ho-tint');
   var view = document.getElementById('view-home');
+
+  // 首页 UI 可交互时打点：performance.mark('profile-ready')，并计算终端 → 个人档案端到端耗时
+  var marked = false;
+  function markReady(){
+    if (marked) return;
+    if (document.body.getAttribute('data-view') !== 'home') return;
+    marked = true;
+    var fire = function(){
+      try { if (window.performance && performance.mark) performance.mark('profile-ready'); } catch (e) {}
+      var start = 0;
+      try { start = Number(sessionStorage.getItem('handoff-click-ts')) || 0; } catch (e) {}
+      if (start) {
+        var ms = Math.max(0, Date.now() - start);
+        window.__HANDOFF_MS__ = ms;
+        try { console.info('[handoff] terminal→profile ' + ms + 'ms'); } catch (e) {}
+      }
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(fire); });
+    else setTimeout(fire, 0);
+  }
   if (!view) return;
   function drop(){
     if (coverVideo) { try { coverVideo.pause(); } catch (e) {} }
-    if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
     if (flash && flash.parentNode) flash.parentNode.removeChild(flash);
     if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
-    if (tint && tint.parentNode) tint.parentNode.removeChild(tint);
   }
   var seen = false;
   try { seen = sessionStorage.getItem('ho-intro') === '1'; } catch (e) {}
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var route = location.hash || '#/home';
+  var isHome = route === '#/' || route === '#/home';
   var force = /(?:\?|&)intro=1(?:&|$)/.test(location.search);
-  if (!force && (seen || reduced || (route !== '#/' && route !== '#/home'))) { drop(); return; }
-  document.body.classList.add('ho-intro');
-  if (coverVideo) {
-    coverVideo.currentTime = 0;
-    var vp = coverVideo.play();
-    if (vp && typeof vp.catch === 'function') vp.catch(function(){});
+
+  /* 分支 A：从终端跳转而来 —— 跳过开场，直接显示首页 */
+  if (fromTerminal) {
+    drop();
+    markReady();
+    return;
   }
-  setTimeout(function(){
-    try { sessionStorage.setItem('ho-intro', '1'); } catch (e) {}
-  }, 4800);
-  setTimeout(drop, 4560);
+
+  /* 分支 B：已看过 / 减弱动效 / 非首页直达 —— 直接显示，不加载开场视频 */
+  if (!force && (seen || reduced || !isHome)) { drop(); if (isHome) markReady(); return; }
+
+  /* 分支 C：完整开场（开场影片约 11.17s）→ 白闪接替 → 首页 UI 入场；此时才按需请求 opening-film.mp4 */
+  document.body.classList.add('ho-intro');
+  var revealed = false;
+  function reveal(){
+    if (revealed) return;
+    revealed = true;
+    document.body.classList.add('ho-reveal');
+    // 白闪收束 + UI 入场完成后移除开场层，标记首页可交互
+    setTimeout(function(){
+      try { sessionStorage.setItem('ho-intro', '1'); } catch (e) {}
+      drop();
+      markReady();
+    }, 840);
+  }
+  if (!coverVideo) { reveal(); return; }
+  coverVideo.muted = true;
+  coverVideo.src = 'assets/opening-film.mp4';
+  try { coverVideo.currentTime = 0; } catch (e) {}
+  coverVideo.addEventListener('ended', reveal);
+  coverVideo.addEventListener('error', function(){ setTimeout(reveal, 60); });
+  var started = false;
+  coverVideo.addEventListener('playing', function(){ started = true; });
+  var vp = coverVideo.play();
+  if (vp && typeof vp.catch === 'function') {
+    vp.catch(function(){ setTimeout(function(){ if (!started && !revealed) reveal(); }, 260); });
+  }
+  // 兜底：视频迟迟未能起播（离线 / 被拦截）时不卡在黑场，直接进首页
+  setTimeout(function(){ if (!started && !revealed) reveal(); }, 2200);
 })();
 </script>
 <div id="hx" aria-hidden="true">
@@ -2698,10 +2705,18 @@ a.nav-arc{text-decoration:none;display:inline-block;line-height:1.4}
   }
 
   syncNav();
-  audio.volume = 0;
-  ensureTrack(trackFor(currentView()));
-  var pr = audio.play();
-  if (pr && typeof pr.catch === 'function') pr.catch(bindGestureFallback);
+  // 首屏优化：背景音乐延后到首帧渲染之后空闲时再挂载，避免 3–4MB mp3 与首屏关键资源抢带宽
+  function bootAudio(){
+    audio.volume = 0;
+    ensureTrack(trackFor(currentView()));
+    var pr = audio.play();
+    if (pr && typeof pr.catch === 'function') pr.catch(bindGestureFallback);
+  }
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(bootAudio, { timeout: 1200 });
+  } else {
+    setTimeout(bootAudio, 450);
+  }
 })();
 </script>
 </body>
